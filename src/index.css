@@ -1,0 +1,27 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito:wght@400;700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-display: "DM Serif Display", serif;
+  --font-body: "Nunito", sans-serif;
+
+  /* Page */
+  --color-background: #12372a;
+  --color-foreground: #f6f9fb;
+
+  /* Light pages and cards */
+  --color-surface: #ffffff;
+  --color-surface-foreground: #26382c;
+
+  /* UI colors */
+  --color-primary: #5f7a5c;
+  --color-secondary: #e4e9dc;
+  --color-muted: #6b7367;
+  --color-line: #d3dacb;
+  --color-accent: #e9b44c;
+  --color-danger: #b3123f;
+}
+
+body {
+  @apply bg-background font-body text-foreground;
+}
