@@ -28,9 +28,13 @@ export function useCatDelivery() {
     const character = mover.current;
     if (!character) return;
 
-    const { walkDurationMs, pauseDurationMs, frameDurationMs, blinkIntervalMs } = deliveryConfig;
-    const revealStart = walkDurationMs + pauseDurationMs;
-    const deliveryEnd = revealStart + offeredFrame * frameDurationMs;
+    const { walkDurationMs, stopDurationMs, frameDurationMs, blinkIntervalMs } = deliveryConfig;
+    const stopDuration = Math.min(stopDurationMs, walkDurationMs);
+    const travelTimeAtFullSpeed = walkDurationMs - stopDuration / 2;
+    const walkCycles = Math.max(1, Math.round(walkDurationMs / (walkFrameCount * frameDurationMs)));
+    // Finish one frame after the last full cycle, on the planted pose that leads into the turn.
+    const walkSteps = walkCycles * walkFrameCount + 1;
+    const deliveryEnd = walkDurationMs + offeredFrame * frameDurationMs;
 
     let disposed = false;
     let firstFrameTime: number | undefined;
@@ -67,13 +71,17 @@ export function useCatDelivery() {
       const elapsed = now - firstFrameTime;
 
       if (elapsed < walkDurationMs) {
-        const remaining = 1 - elapsed / walkDurationMs;
+        const timeLeft = walkDurationMs - elapsed;
+        // Slow to a stop over the final part of the walk while the paws keep moving.
+        const remaining = timeLeft > stopDuration
+          ? (timeLeft - stopDuration / 2) / travelTimeAtFullSpeed
+          : timeLeft ** 2 / (2 * stopDuration * travelTimeAtFullSpeed);
         // The viewport and sprite each contribute half their width to the offscreen start.
         character.style.transform = `translateX(calc(-${50 * remaining}vw - ${50 * remaining}%))`;
-        show("walk", Math.floor(elapsed / frameDurationMs) % walkFrameCount);
+        show("walk", Math.floor(elapsed / walkDurationMs * walkSteps) % walkFrameCount);
       } else if (elapsed < deliveryEnd) {
         character.style.transform = "";
-        const revealFrame = Math.max(0, Math.floor((elapsed - revealStart) / frameDurationMs) + 1);
+        const revealFrame = Math.floor((elapsed - walkDurationMs) / frameDurationMs);
         show("reveal", revealFrame);
       } else {
         offerGift();
