@@ -28,14 +28,11 @@ export function useCatDelivery() {
     const character = mover.current;
     if (!character) return;
 
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const { walkDurationMs, pauseDurationMs, frameDurationMs, blinkIntervalMs } = deliveryConfig;
     const revealStart = walkDurationMs + pauseDurationMs;
     const deliveryEnd = revealStart + offeredFrame * frameDurationMs;
 
     let disposed = false;
-    let revealLoaded = false;
-    let offered = false;
     let firstFrameTime: number | undefined;
     let animationFrame = 0;
     let blinkTimer = 0;
@@ -50,7 +47,6 @@ export function useCatDelivery() {
     }
 
     function scheduleBlink() {
-      if (motion.matches) return;
       blinkTimer = window.setTimeout(() => {
         show("ready", blinkFrame);
         blinkTimer = window.setTimeout(() => {
@@ -61,7 +57,6 @@ export function useCatDelivery() {
     }
 
     const offerGift = () => {
-      offered = true;
       character.style.transform = "";
       show("ready", offeredFrame);
       scheduleBlink();
@@ -88,24 +83,11 @@ export function useCatDelivery() {
       animationFrame = window.requestAnimationFrame(play);
     };
 
-    function updateMotionPreference() {
-      if (!revealLoaded) return;
-      window.clearTimeout(blinkTimer);
-      if (motion.matches) {
-        window.cancelAnimationFrame(animationFrame);
-        offerGift();
-      } else if (offered) {
-        scheduleBlink();
-      }
-    }
-
-    motion.addEventListener("change", updateMotionPreference);
     void Promise.allSettled([preload(walkAtlas), preload(revealAtlas)]).then(([walk, reveal]) => {
       if (disposed) return;
-      revealLoaded = reveal.status === "fulfilled";
-      if (!revealLoaded) {
+      if (reveal.status === "rejected") {
         setPose({ phase: "fallback" });
-      } else if (motion.matches || walk.status === "rejected") {
+      } else if (walk.status === "rejected") {
         offerGift();
       } else {
         animationFrame = window.requestAnimationFrame(play);
@@ -114,7 +96,6 @@ export function useCatDelivery() {
 
     return () => {
       disposed = true;
-      motion.removeEventListener("change", updateMotionPreference);
       window.cancelAnimationFrame(animationFrame);
       window.clearTimeout(blinkTimer);
     };
