@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import walkAtlas from "../assets/delivery/walk.png";
-import revealAtlas from "../assets/delivery/reveal.png";
+import walkAtlas from "../../assets/delivery/walk.png";
+import revealAtlas from "../../assets/delivery/reveal.png";
 import { deliveryConfig } from "./deliveryConfig";
 
 const walkFrameCount = 8;

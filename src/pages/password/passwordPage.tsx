@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Delete } from "lucide-react";
-import catGiftImg from "../assets/cat-gift.png";
+import catGiftImg from "../../assets/cat-gift.png";
 import "./passwordPage.css";
 
 const SECRET_CODE = "0605"; // MMDD
@@ -9,14 +9,16 @@ const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 const TITLE = "Open your gift";
 const HINT_MESSAGE = "Our special day (MMDD)";
 const WRONG_MESSAGE = "Wrong code, try again.";
-const UNLOCKED_MESSAGE = "Unlocked! 🎉";
-
-export function PasswordPage() {
+export function PasswordPage({ onUnlock }: { onUnlock: () => void }) {
     const [code, setCode] = useState("");
 
     const isComplete = code.length === SECRET_CODE.length;
     const isUnlocked = code === SECRET_CODE;
     const isWrong = isComplete && !isUnlocked;
+
+    useEffect(() => {
+        if (isUnlocked) onUnlock();
+    }, [isUnlocked, onUnlock]);
 
     const addDigit = useCallback((digit: string) => {
         setCode((currentCode) => {
@@ -47,7 +49,6 @@ export function PasswordPage() {
     }, [addDigit, deleteDigit]);
 
     const getMessage = () => {
-        if (isUnlocked) return UNLOCKED_MESSAGE;
         if (isWrong) return WRONG_MESSAGE;
         return HINT_MESSAGE;
     };
