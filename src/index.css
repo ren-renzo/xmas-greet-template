@@ -5,23 +5,41 @@
   --font-display: "DM Serif Display", serif;
   --font-body: "Nunito", sans-serif;
 
-  /* Page */
   --color-background: #12372a;
   --color-foreground: #f6f9fb;
+}
 
-  /* Light pages and cards */
-  --color-surface: #ffffff;
-  --color-surface-foreground: #26382c;
-
-  /* UI colors */
-  --color-primary: #5f7a5c;
-  --color-secondary: #e4e9dc;
-  --color-muted: #6b7367;
-  --color-line: #d3dacb;
-  --color-accent: #e9b44c;
-  --color-danger: #b3123f;
+:root {
+  --christmas-cream: #faf2e4;
+  --christmas-brown: #563526;
+  --christmas-cranberry: #8d4550;
+  --christmas-ivory: #fffbf3;
+  --christmas-line: #d5b5a0;
+  --christmas-pine: #64785f;
 }
 
 body {
   @apply bg-background font-body text-foreground;
+}
+
+#root {
+  position: relative;
+  --garland-clearance: 20px;
+}
+
+#root::before {
+  position: absolute;
+  z-index: 2;
+  inset: 2px 0 auto;
+  inline-size: min(calc(100% - 24px), 32rem);
+  block-size: clamp(11px, 3.8vw, 16px);
+  margin-inline: auto;
+  background: url("./assets/christmas-garland.svg") center / contain no-repeat;
+  pointer-events: none;
+  content: "";
+}
+
+@keyframes delivery-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

@@ -1,8 +1,4 @@
 .unlocked {
-    --unlocked-cream: #faf2e4;
-    --unlocked-brown: #563526;
-    --unlocked-cranberry: #8d4550;
-    --unlocked-ivory: #fffbf3;
     --paper-ivory: #fff8e9;
     --paper-line: #8d455097;
     --paper-crease: linear-gradient(#8b62401a, transparent 3px);
@@ -14,8 +10,8 @@
     overflow-x: hidden;
     overflow-x: clip;
     padding: 20px 10px;
-    background: var(--unlocked-cream);
-    color: var(--unlocked-brown);
+    background: var(--christmas-cream);
+    color: var(--christmas-brown);
     text-align: center;
 }
 
@@ -23,6 +19,12 @@
     align-items: start;
     padding-block-start: var(--reading-top);
     padding-block-end: var(--reading-bottom);
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .unlocked[data-open="true"][data-full-page="false"]:not([data-ending="hug"]) {
+        padding-block-start: clamp(20px, calc(100vh - var(--desktop-reading-height)), var(--reading-top));
+    }
 }
 
 .unlocked__content {
@@ -280,7 +282,7 @@
     margin-inline: auto;
     inline-size: 46px;
     block-size: 18px;
-    background: #64785f;
+    background: var(--christmas-pine);
     clip-path: path("M7 4 L11 10 H9 L13 15 H8 V18 H6 V15 H1 L5 10 H3 Z \
                     M23 0 L28 7 H26 L30 14 H24 V18 H22 V14 H16 L20 7 H18 Z \
                     M39 6 L43 11 H41 L45 16 H40 V18 H38 V16 H33 L37 11 H35 Z");
@@ -307,20 +309,20 @@
     padding: 9px 24px;
     border: 1px solid transparent;
     border-radius: 12px;
-    background: var(--unlocked-cranberry);
-    color: var(--unlocked-ivory);
+    background: var(--christmas-cranberry);
+    color: var(--christmas-ivory);
     font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;
 }
 
 .unlocked__button:enabled:active {
-    background: var(--unlocked-brown);
+    background: var(--christmas-brown);
 }
 
 .unlocked__button:focus-visible,
 .unlocked__paper:focus-visible {
-    outline: 2px solid var(--unlocked-cranberry);
+    outline: 2px solid var(--christmas-cranberry);
     outline-offset: 3px;
 }
 

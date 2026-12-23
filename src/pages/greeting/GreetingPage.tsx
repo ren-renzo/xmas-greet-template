@@ -1,11 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import catHappy from "../../assets/cat-happy.png";
-import catHug from "../../assets/cat-hug.png";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import catHappy from "../../assets/cats/cat-happy.png";
 import giftBoxOpen from "../../assets/gift-box-open.png";
-import { HugPhotos } from "./hugPhotos";
+import { HugEnding } from "./HugEnding";
 import { letterConfig } from "./letterConfig";
-import "./unlockedPage.css";
-import "./hugEnding.css";
+import "./GreetingPage.css";
+import "./HugEnding.css";
 
 const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
 let letterLength = 0;
@@ -48,19 +47,19 @@ function PaperFolds() {
     );
 }
 
-export function UnlockedPage() {
+export function GreetingPage() {
     const page = useRef<HTMLElement>(null);
     const heading = useRef<HTMLHeadingElement>(null);
     const stage = useRef<HTMLDivElement>(null);
     const letter = useRef<HTMLElement>(null);
     const letterText = useRef<HTMLDivElement>(null);
-    const closingHeading = useRef<HTMLHeadingElement>(null);
-    const [hasStarted, setHasStarted] = useState(false);
+    const endingButton = useRef<HTMLButtonElement>(null);
+    const [letterPhase, setLetterPhase] = useState<"gift" | "opening" | "open">("gift");
     const [isFullPageLetter, setIsFullPageLetter] = useState(false);
-    const [isOpen, setIsOpen] = useState(false);
     const [typedCharacters, setTypedCharacters] = useState(0);
     const [ending, setEnding] = useState<"reading" | "folding" | "hug">("reading");
-    const [hasRevealedClosingMessage, setHasRevealedClosingMessage] = useState(false);
+    const hasStarted = letterPhase !== "gift";
+    const isOpen = letterPhase === "open";
     const isLetterComplete = isOpen && typedCharacters === letterLength;
 
     useEffect(() => {
@@ -86,19 +85,14 @@ export function UnlockedPage() {
         return () => window.cancelAnimationFrame(frame);
     }, [isOpen]);
 
-    useLayoutEffect(() => {
-        if (ending !== "hug") return;
-        window.scrollTo(0, 0);
-        closingHeading.current?.focus({ preventScroll: true });
-    }, [ending]);
-
     function readLetter() {
         const container = page.current;
         const title = heading.current;
         const scene = stage.current;
         const paper = letter.current;
         const message = letterText.current;
-        if (!container || !title || !scene || !paper || !message) return;
+        const button = endingButton.current;
+        if (!container || !title || !scene || !paper || !message || !button) return;
 
         const paperHeight = paper.getBoundingClientRect().height;
         const paperStyle = getComputedStyle(paper);
@@ -109,23 +103,29 @@ export function UnlockedPage() {
         const pageStyle = getComputedStyle(container);
         const topGutter = parseFloat(pageStyle.paddingBlockStart);
         const bottomGutter = parseFloat(pageStyle.getPropertyValue("--reading-bottom"));
-        const titleTop = title.getBoundingClientRect().top - container.getBoundingClientRect().top;
-        const stageTop = scene.getBoundingClientRect().top - container.getBoundingClientRect().top;
+        const pageTop = container.getBoundingClientRect().top;
+        const titleTop = title.getBoundingClientRect().top - pageTop;
+        const stageTop = scene.getBoundingClientRect().top - pageTop;
         const titleSpace = stageTop - titleTop;
         const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
         const paperSpace = viewportHeight - topGutter - bottomGutter - titleSpace;
         const needsFullPage = messageHeight > paperSpace;
+        const endingButtonSpace = button.getBoundingClientRect().height + parseFloat(getComputedStyle(button).marginBlockStart);
+        const isDesktop = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches;
+        const readingHeight = titleSpace + paperHeight + bottomGutter;
+        const latestReadingTop = viewportHeight - readingHeight - (isDesktop ? endingButtonSpace : 0);
         const readingTop = needsFullPage
             ? topGutter
-            : Math.max(topGutter, Math.min(titleTop, viewportHeight - bottomGutter - titleSpace - paperHeight));
+            : Math.max(topGutter, Math.min(titleTop, latestReadingTop));
         const paperTop = readingTop + (needsFullPage ? 0 : titleSpace);
 
         container.style.setProperty("--reading-top", `${readingTop}px`);
+        container.style.setProperty("--desktop-reading-height", `${readingHeight + endingButtonSpace}px`);
         container.style.setProperty("--title-shift", `${readingTop - titleTop}px`);
         scene.style.setProperty("--paper-shift", `${paperTop - stageTop}px`);
         scene.style.setProperty("--paper-height", `${paperHeight}px`);
         setIsFullPageLetter(needsFullPage);
-        setHasStarted(true);
+        setLetterPhase("opening");
     }
 
     function showHug() {
@@ -171,7 +171,7 @@ export function UnlockedPage() {
                                     </div>
                                     <div className="unlocked__folded-paper" onAnimationEnd={(event) => {
                                         if (event.target === event.currentTarget && event.animationName === "unlocked-open-sheet") {
-                                            setIsOpen(true);
+                                            setLetterPhase("open");
                                         }
                                     }}>
                                         <PaperFolds />
@@ -202,17 +202,16 @@ export function UnlockedPage() {
                                 })}
                             </div>
                         </article>
-                        {isOpen && (
-                            <button
-                                type="button"
-                                className="hug-ending__button unlocked__button"
-                                data-ready={isLetterComplete}
-                                disabled={!isLetterComplete || ending !== "reading"}
-                                onClick={showHug}
-                            >
-                                {letterConfig.endingButtonText}
-                            </button>
-                        )}
+                        <button
+                            ref={endingButton}
+                            type="button"
+                            className="hug-ending__button unlocked__button"
+                            data-ready={isLetterComplete}
+                            disabled={!isLetterComplete || ending !== "reading"}
+                            onClick={showHug}
+                        >
+                            {letterConfig.endingButtonText}
+                        </button>
                     </div>
                 </div>
 
@@ -235,33 +234,7 @@ export function UnlockedPage() {
                 </div>
             )}
 
-            {hasStarted && (
-                <section className="hug-ending" hidden={ending !== "hug"}>
-                    <span className="hug-ending__sprig" aria-hidden="true" />
-                    <span className="hug-ending__sprig hug-ending__sprig--top-right" aria-hidden="true" />
-                    <span className="hug-ending__sprig hug-ending__sprig--bottom-left" aria-hidden="true" />
-                    <span className="hug-ending__sprig hug-ending__sprig--bottom-right" aria-hidden="true" />
-                    <p className="hug-ending__speech font-display">{letterConfig.hugMessage}</p>
-                    <div className="hug-ending__illustration">
-                        <img className="hug-ending__cat" src={catHug} alt={letterConfig.hugImageAlt} width={1254} height={1254} />
-                        <span className="hug-ending__heart" aria-hidden="true">♡</span>
-                        <span className="hug-ending__heart" aria-hidden="true">♡</span>
-                        <span className="hug-ending__heart" aria-hidden="true">♡</span>
-                    </div>
-                    <h1
-                        ref={closingHeading}
-                        id="hug-closing-message"
-                        className="hug-ending__message font-display"
-                        tabIndex={-1}
-                        onAnimationEnd={(event) => {
-                            if (event.animationName === "hug-appear") setHasRevealedClosingMessage(true);
-                        }}
-                    >
-                        {letterConfig.closingMessage}
-                    </h1>
-                    <HugPhotos canReveal={hasRevealedClosingMessage} />
-                </section>
-            )}
+            {hasStarted && <HugEnding isVisible={ending === "hug"} />}
         </main>
     );
 }

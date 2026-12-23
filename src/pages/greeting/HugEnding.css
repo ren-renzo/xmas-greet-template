@@ -38,6 +38,7 @@
 .unlocked[data-ending="hug"] {
     place-items: center;
     padding: clamp(10px, 3vw, 20px);
+    padding-block-start: max(clamp(10px, 3vw, 20px), var(--garland-clearance, 20px));
 }
 
 .hug-ending {
@@ -63,7 +64,7 @@
 .hug-ending__sprig::before {
     position: absolute;
     inset: 0;
-    background: #64785f;
+    background: var(--christmas-pine);
     clip-path: path("M1 3 L6 4 L5 1 L10 5 L13 6 L11 1 L17 7 L20 8 L18 3 L24 9 L27 10 L25 5 L31 11 L35 13 L30 13 L25 16 L27 12 L23 11 L17 14 L20 10 L16 9 L11 12 L13 8 L9 7 L5 9 L7 6 L1 4 Z \
                     M2 4 L7 8 L7 4 L11 12 L14 14 L14 9 L17 17 L22 23 L17 21 L12 21 L15 18 L12 15 L7 15 L9 12 L6 9 L2 5 Z");
     content: "";
@@ -75,8 +76,8 @@
     inline-size: 3px;
     block-size: 3px;
     border-radius: 50%;
-    background: var(--unlocked-cranberry);
-    box-shadow: 4px 2px var(--unlocked-cranberry), 1px 5px var(--unlocked-cranberry);
+    background: var(--christmas-cranberry);
+    box-shadow: 4px 2px var(--christmas-cranberry), 1px 5px var(--christmas-cranberry);
     content: "";
 }
 
@@ -105,9 +106,9 @@
     max-inline-size: min(100%, 18rem);
     margin: 0;
     padding: 10px 18px;
-    border: 1px solid #d5b5a0;
+    border: 1px solid var(--christmas-line);
     border-radius: 18px;
-    background: var(--unlocked-ivory);
+    background: var(--christmas-ivory);
     font-size: clamp(1.0625rem, 4.8vw, 1.25rem);
     line-height: 1.25;
     animation: hug-appear calc(var(--hug-animation-ms) * .32) ease-out calc(var(--hug-animation-ms) * .34) both;
@@ -119,9 +120,9 @@
     inset-inline-start: calc(50% - 5px);
     inline-size: 10px;
     block-size: 10px;
-    border-inline-end: 1px solid #d5b5a0;
-    border-block-end: 1px solid #d5b5a0;
-    background: var(--unlocked-ivory);
+    border-inline-end: 1px solid var(--christmas-line);
+    border-block-end: 1px solid var(--christmas-line);
+    background: var(--christmas-ivory);
     transform: rotate(45deg);
     content: "";
 }
@@ -146,7 +147,7 @@
     position: absolute;
     left: 9%;
     top: 59%;
-    color: var(--unlocked-cranberry);
+    color: var(--christmas-cranberry);
     font-size: 1.2rem;
     line-height: 1;
     --heart-drift: -7px;
@@ -199,9 +200,9 @@
     min-inline-size: 0;
     visibility: hidden;
     padding: clamp(4px, 1.6vw, 7px) clamp(4px, 1.6vw, 7px) 4px;
-    border: 1px solid #d5b5a0;
+    border: 1px solid var(--christmas-line);
     border-radius: 2px;
-    background: var(--unlocked-ivory);
+    background: var(--christmas-ivory);
     box-shadow: 0 4px 10px #5635261a;
     transform: translateY(var(--photo-lift)) rotate(var(--photo-angle));
 }
@@ -234,7 +235,7 @@
     display: grid;
     place-items: center;
     min-block-size: 24px;
-    color: var(--unlocked-cranberry);
+    color: var(--christmas-cranberry);
     font-size: .85rem;
     line-height: 1;
 }
@@ -247,6 +248,31 @@
 .hug-ending__photos[hidden],
 .hug-ending__photo[hidden] {
     display: none;
+}
+
+@media (min-width: 1024px) and (max-height: 912px) and (hover: hover) and (pointer: fine) {
+    .unlocked[data-ending="hug"] {
+        /* The full-size postcard takes 912px. Reclaim up to 94px from spacing first. */
+        --postcard-shortage: calc(912px - 100vh);
+        --postcard-spacing-cut: min(94px, var(--postcard-shortage));
+        --postcard-art-cut: calc(var(--postcard-shortage) - var(--postcard-spacing-cut));
+        padding-block-end: calc(20px - var(--postcard-spacing-cut) * 8 / 94);
+    }
+
+    .hug-ending {
+        gap: calc(22px - var(--postcard-spacing-cut) * 10 / 94);
+        padding-block: calc(50px - var(--postcard-spacing-cut) * 22 / 94);
+    }
+
+    .hug-ending__cat {
+        inline-size: min(78%, max(190px, calc(260px - var(--postcard-art-cut) * .72)));
+    }
+
+    .hug-ending__photos {
+        inline-size: calc(100% - min(64px, var(--postcard-art-cut)));
+        margin-block-start: calc(8px - var(--postcard-spacing-cut) * 4 / 94);
+        padding-block: calc(12px - var(--postcard-spacing-cut) * 4 / 94);
+    }
 }
 
 @keyframes hug-photo-arrive {

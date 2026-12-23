@@ -1,21 +1,12 @@
-.delivery,
-.delivery-password {
-  --delivery-cream: #faf2e4;
-  background: var(--delivery-cream);
-}
-
 .delivery {
-  --delivery-cranberry: #8d4550;
-  --delivery-brown: #563526;
-  --delivery-speech-bg: #fffbf3;
-  --delivery-speech-line: #d5b5a0;
   display: grid;
   place-items: center;
   min-block-size: 100vh;
   min-block-size: 100svh;
   overflow: clip;
   padding: 20px 16px;
-  color: var(--delivery-brown);
+  background: var(--christmas-cream);
+  color: var(--christmas-brown);
   text-align: center;
 }
 
@@ -40,9 +31,9 @@
   max-inline-size: min(100%, 18rem);
   margin: 0 0 4px;
   padding: 10px 19px 11px;
-  border: 1px solid var(--delivery-speech-line);
+  border: 1px solid var(--christmas-line);
   border-radius: 48% 45% 44% 46% / 40% 43% 39% 42%;
-  background: var(--delivery-speech-bg);
+  background: var(--christmas-ivory);
   font-family: var(--font-display);
   font-size: clamp(1.1rem, 4.9vw, 1.3rem);
   line-height: 1.25;
@@ -56,10 +47,10 @@
   inline-size: 13px;
   block-size: 13px;
   rotate: 38deg;
-  border-inline-end: 1px solid var(--delivery-speech-line);
-  border-block-end: 1px solid var(--delivery-speech-line);
+  border-inline-end: 1px solid var(--christmas-line);
+  border-block-end: 1px solid var(--christmas-line);
   border-end-end-radius: 4px;
-  background: var(--delivery-speech-bg);
+  background: var(--christmas-ivory);
   content: "";
 }
 
@@ -98,7 +89,7 @@
 }
 
 .delivery__cat:focus-visible {
-  outline: 2px solid var(--delivery-cranberry);
+  outline: 2px solid var(--christmas-cranberry);
   outline-offset: 4px;
 }
 
@@ -126,14 +117,10 @@
 
 .delivery__instruction {
   margin: 0;
-  color: var(--delivery-cranberry);
+  color: var(--christmas-cranberry);
   font-size: 0.9rem;
   font-weight: 700;
   line-height: 24px;
-}
-
-.delivery-password:focus {
-  outline: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -141,13 +128,4 @@
   .delivery__instruction {
     animation: delivery-appear var(--delivery-message-fade) ease-out both;
   }
-
-  .delivery-password > div {
-    animation: delivery-appear var(--delivery-page-fade) ease-out both;
-  }
-}
-
-@keyframes delivery-appear {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }

@@ -1,8 +1,8 @@
 import { useRef, type CSSProperties } from "react";
-import fallbackCat from "../../assets/cat-gift.png";
+import fallbackCat from "../../assets/cats/cat-gift.png";
 import { deliveryConfig } from "./deliveryConfig";
 import { deliveryAtlases, useCatDelivery } from "./useCatDelivery";
-import "./landingPage.css";
+import "./LandingPage.css";
 
 export function LandingPage({ onReceive }: { onReceive: () => void }) {
   const { mover, pose } = useCatDelivery();

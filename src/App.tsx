@@ -1,36 +1,15 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { deliveryConfig } from "./pages/landing/deliveryConfig";
-import { LandingPage } from "./pages/landing/landingPage";
-import { PasswordPage } from "./pages/password/passwordPage";
-import { UnlockedPage } from "./pages/password/unlockedPage";
+import { useState } from "react";
+import { GreetingPage } from "./pages/greeting/GreetingPage";
+import { LandingPage } from "./pages/landing/LandingPage";
+import { PasswordPage } from "./pages/password/PasswordPage";
 
 function App() {
-  const [page, setPage] = useState<"landing" | "password" | "unlocked">("landing");
-  const passwordPage = useRef<HTMLElement>(null);
+  const [page, setPage] = useState<"landing" | "password" | "greeting">("landing");
 
-  useEffect(() => {
-    if (page === "password") passwordPage.current?.focus();
-  }, [page]);
+  if (page === "password") return <PasswordPage onUnlock={() => setPage("greeting")} />;
+  if (page === "greeting") return <GreetingPage />;
 
-  if (page === "unlocked") return <UnlockedPage />;
-
-  return page === "password" ? (
-    <main
-      ref={passwordPage}
-      className="delivery-password"
-      tabIndex={-1}
-      aria-label="Enter code"
-      style={
-        {
-          "--delivery-page-fade": `${deliveryConfig.pageTransitionMs}ms`,
-        } as CSSProperties
-      }
-    >
-      <PasswordPage onUnlock={() => setPage("unlocked")} />
-    </main>
-  ) : (
-    <LandingPage onReceive={() => setPage("password")} />
-  );
+  return <LandingPage onReceive={() => setPage("password")} />;
 }
 
 export default App;

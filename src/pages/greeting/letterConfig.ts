@@ -1,6 +1,6 @@
-import photoOne from "../../assets/couple-photo/photo-1.jpg";
-import photoTwo from "../../assets/couple-photo/photo-2.jpg";
-import photoThree from "../../assets/couple-photo/photo-3.jpg";
+import photoOne from "../../assets/photos/photo-1.jpg";
+import photoTwo from "../../assets/photos/photo-2.jpg";
+import photoThree from "../../assets/photos/photo-3.jpg";
 
 export const letterConfig = {
     greeting: "Merry Christmas, loveyy!",
