@@ -273,6 +273,13 @@
     }
 }
 
+@media (min-width: 1024px) and (max-height: 719px) and (hover: hover) and (pointer: fine) {
+    .unlocked[data-ending="hug"] {
+        /* Keep the compact postcard at its current height and use any spare room as padding. */
+        padding-block: max(0px, calc((100vh - 687px) / 2));
+    }
+}
+
 @keyframes hug-photo-arrive {
     from { opacity: 0; transform: translate(var(--photo-offset), calc(var(--photo-lift) + 12px)) rotate(var(--photo-enter-angle)); }
     to { opacity: 1; transform: translateY(var(--photo-lift)) rotate(var(--photo-angle)); }

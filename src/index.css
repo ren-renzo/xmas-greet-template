@@ -43,6 +43,16 @@ body {
   content: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  html:has(#root > [data-ending="hug"]) {
+    scrollbar-width: none;
+  }
+
+  html:has(#root > [data-ending="hug"])::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @keyframes delivery-appear {
   from { opacity: 0; }
   to { opacity: 1; }
