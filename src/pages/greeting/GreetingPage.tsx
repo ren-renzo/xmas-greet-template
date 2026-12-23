@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import catHappy from "../../assets/cats/cat-happy.png";
-import giftBoxOpen from "../../assets/gift-box-open.png";
 import { HugEnding } from "./HugEnding";
+import { greetingArtwork } from "./greetingArtwork";
 import { letterConfig } from "./letterConfig";
 import "./GreetingPage.css";
 import "./HugEnding.css";
@@ -20,7 +19,8 @@ const paragraphs = letterConfig.paragraphs.map((text) => {
 const flapStartMs = letterConfig.liftMs - letterConfig.flapOverlapMs;
 const slideStartMs = flapStartMs + letterConfig.flapMs;
 const unfoldStartMs = slideStartMs + letterConfig.slideMs;
-const timing = {
+const sceneStyle = {
+    "--envelope-artwork": `url("${greetingArtwork.envelope}")`,
     "--celebration-ms": `${letterConfig.celebrationMs}ms`,
     "--lift-ms": `${letterConfig.liftMs}ms`,
     "--flap-start-ms": `${flapStartMs}ms`,
@@ -51,9 +51,11 @@ export function GreetingPage() {
     const page = useRef<HTMLElement>(null);
     const heading = useRef<HTMLHeadingElement>(null);
     const stage = useRef<HTMLDivElement>(null);
+    const artwork = useRef<HTMLDivElement>(null);
     const letter = useRef<HTMLElement>(null);
     const letterText = useRef<HTMLDivElement>(null);
     const endingButton = useRef<HTMLButtonElement>(null);
+    const [artworkStatus, setArtworkStatus] = useState<"loading" | "ready" | "unavailable">("loading");
     const [letterPhase, setLetterPhase] = useState<"gift" | "opening" | "open">("gift");
     const [isFullPageLetter, setIsFullPageLetter] = useState(false);
     const [typedCharacters, setTypedCharacters] = useState(0);
@@ -64,6 +66,21 @@ export function GreetingPage() {
 
     useEffect(() => {
         heading.current?.focus({ preventScroll: true });
+    }, []);
+
+    useEffect(() => {
+        const scene = artwork.current;
+        if (!scene) return;
+
+        let cancelled = false;
+        // Decode the rendered images and the source used by the envelope's CSS layers.
+        const images = Array.from(scene.querySelectorAll("img"));
+        void Promise.all(images.map(async (image) => image.decode())).then(
+            () => { if (!cancelled) setArtworkStatus("ready"); },
+            () => { if (!cancelled) setArtworkStatus("unavailable"); },
+        );
+
+        return () => { cancelled = true; };
     }, []);
 
     useEffect(() => {
@@ -92,7 +109,7 @@ export function GreetingPage() {
         const paper = letter.current;
         const message = letterText.current;
         const button = endingButton.current;
-        if (!container || !title || !scene || !paper || !message || !button) return;
+        if (!container || !title || !scene || !paper || !message || !button || artworkStatus === "loading") return;
 
         const paperHeight = paper.getBoundingClientRect().height;
         const paperStyle = getComputedStyle(paper);
@@ -125,7 +142,7 @@ export function GreetingPage() {
         scene.style.setProperty("--paper-shift", `${paperTop - stageTop}px`);
         scene.style.setProperty("--paper-height", `${paperHeight}px`);
         setIsFullPageLetter(needsFullPage);
-        setLetterPhase("opening");
+        setLetterPhase(artworkStatus === "ready" ? "opening" : "open");
     }
 
     function showHug() {
@@ -150,18 +167,19 @@ export function GreetingPage() {
             data-open={isOpen}
             data-full-page={isFullPageLetter}
             data-ending={ending}
-            style={timing}
+            style={sceneStyle}
         >
             <div className="unlocked__content" data-started={hasStarted} hidden={ending === "hug"}>
                 <h1 ref={heading} id="unlocked-title" className="unlocked__title font-display" tabIndex={-1} hidden={isOpen && isFullPageLetter}>
                     {letterConfig.greeting}
                 </h1>
 
-                <div ref={stage} className="unlocked__stage">
-                    {!isOpen && (
-                        <div className="unlocked__scene" aria-hidden="true">
-                            <img className="unlocked__cat" src={catHappy} alt="" width={1254} height={1254} />
-                            <img className="unlocked__box" src={giftBoxOpen} alt="" width={1312} height={1199} />
+                <div ref={stage} className="unlocked__stage" aria-busy={artworkStatus === "loading"}>
+                    {!isOpen && artworkStatus !== "unavailable" && (
+                        <div ref={artwork} className="unlocked__scene" data-ready={artworkStatus === "ready"} aria-hidden="true">
+                            <img src={greetingArtwork.envelope} alt="" hidden />
+                            <img className="unlocked__cat" src={greetingArtwork.catHappy} alt="" width={1254} height={1254} />
+                            <img className="unlocked__box" src={greetingArtwork.giftBox} alt="" width={1312} height={1199} />
                             <div className="unlocked__flight">
                                 <div className="unlocked__envelope">
                                     <div className="unlocked__envelope-back" />
@@ -181,8 +199,11 @@ export function GreetingPage() {
                                     </div>
                                 </div>
                             </div>
-                            <img className="unlocked__box unlocked__box-rim" src={giftBoxOpen} alt="" width={1312} height={1199} />
+                            <img className="unlocked__box unlocked__box-rim" src={greetingArtwork.giftBox} alt="" width={1312} height={1199} />
                         </div>
+                    )}
+                    {!isOpen && artworkStatus === "unavailable" && (
+                        <p className="unlocked__scene-status" role="status">The gift illustration couldn’t load. Your letter is ready to read.</p>
                     )}
 
                     <div className="unlocked__reading">
@@ -216,7 +237,7 @@ export function GreetingPage() {
                 </div>
 
                 {!isOpen && (
-                    <button type="button" className="unlocked__button" disabled={hasStarted} onClick={readLetter}>
+                    <button type="button" className="unlocked__button" disabled={hasStarted || artworkStatus === "loading"} onClick={readLetter}>
                         {letterConfig.buttonText}
                     </button>
                 )}

@@ -78,6 +78,19 @@
     block-size: var(--stage-height);
 }
 
+.unlocked__scene[data-ready="false"] {
+    visibility: hidden;
+}
+
+.unlocked__scene-status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    color: var(--christmas-cranberry);
+}
+
 .unlocked__cat,
 .unlocked__box {
     position: absolute;
@@ -92,6 +105,9 @@
     inline-size: min(57%, 14rem);
     transform: translateX(-50%);
     transform-origin: center bottom;
+}
+
+.unlocked__scene[data-ready="true"] .unlocked__cat {
     animation: unlocked-celebrate var(--celebration-ms) ease-in-out;
 }
 
@@ -153,7 +169,7 @@
 
 .unlocked__envelope-art {
     /* Frame the paper inside the source image's transparent glow. */
-    background: url("../../assets/envelope.png") no-repeat 50.5% 54.6% / 125% 143.4%;
+    background: var(--envelope-artwork) no-repeat 50.5% 54.6% / 125% 143.4%;
 }
 
 .unlocked__flap-hinge {
@@ -283,9 +299,7 @@
     inline-size: 46px;
     block-size: 18px;
     background: var(--christmas-pine);
-    clip-path: path("M7 4 L11 10 H9 L13 15 H8 V18 H6 V15 H1 L5 10 H3 Z \
-                    M23 0 L28 7 H26 L30 14 H24 V18 H22 V14 H16 L20 7 H18 Z \
-                    M39 6 L43 11 H41 L45 16 H40 V18 H38 V16 H33 L37 11 H35 Z");
+    clip-path: path("M7 4 L11 10 H9 L13 15 H8 V18 H6 V15 H1 L5 10 H3 Z M23 0 L28 7 H26 L30 14 H24 V18 H22 V14 H16 L20 7 H18 Z M39 6 L43 11 H41 L45 16 H40 V18 H38 V16 H33 L37 11 H35 Z");
     pointer-events: none;
     content: "";
 }
