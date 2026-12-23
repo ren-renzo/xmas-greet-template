@@ -38,7 +38,6 @@
 .unlocked[data-ending="hug"] {
     place-items: center;
     padding: clamp(10px, 3vw, 20px);
-    padding-block-start: max(clamp(10px, 3vw, 20px), var(--garland-clearance, 20px));
 }
 
 .hug-ending {

@@ -39,6 +39,10 @@ body {
   content: "";
 }
 
+#root:has(> [data-ending="hug"])::before {
+  content: none;
+}
+
 @keyframes delivery-appear {
   from { opacity: 0; }
   to { opacity: 1; }
